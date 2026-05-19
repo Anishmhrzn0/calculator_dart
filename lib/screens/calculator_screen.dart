@@ -1,3 +1,4 @@
+import 'package:calculator_starter/models/calculator_model.dart';
 import 'package:flutter/material.dart';
 
 class CalculatorScreen extends StatefulWidget {
@@ -8,6 +9,8 @@ class CalculatorScreen extends StatefulWidget {
 }
 
 class _CalculatorScreenState extends State<CalculatorScreen> {
+  final CalculatorModel calculator = CalculatorModel();
+
   static const List<String> _buttons = [
     'C',
     '*',
@@ -39,8 +42,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       appBar: AppBar(
         title: const Text('Calculator App'),
         centerTitle: true,
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
+        backgroundColor: const Color.fromARGB(255, 255, 0, 0),
+        foregroundColor: const Color.fromARGB(255, 17, 221, 221),
         leading: const BackButton(color: Colors.white),
       ),
       body: Padding(
@@ -74,7 +77,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ElevatedButton(
                       onPressed: () {
                         if (label == 'C') {
-                          setState(() => _display = '');
+                          calculator.clear();
+
+                          setState(() {
+                            _display = '';
+                          });
                         } else if (label == '<-') {
                           if (_display.isNotEmpty) {
                             setState(() {
@@ -85,21 +92,37 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                             });
                           }
                         } else if (label == '=') {
-                          // your logic goes here
+                          calculator.num2 = double.parse(_display);
+
+                          double result = calculator.calculate();
+
+                          setState(() {
+                            _display = result.toString();
+                          });
                         } else if ('+-*/%'.contains(label)) {
-                          // your logic goes here
+                          calculator.num1 = double.parse(_display);
+                          calculator.operation = label;
+
+                          setState(() {
+                            _display = '';
+                          });
                         } else {
-                          setState(() => _display += label);
+                          setState(() {
+                            _display += label;
+                          });
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEDEDED),
+                        backgroundColor: const Color.fromARGB(255, 166, 101, 101),
                         foregroundColor: Colors.black,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
-                      child: Text(label, style: const TextStyle(fontSize: 28)),
+                      child: Text(
+                        label,
+                        style: const TextStyle(fontSize: 28),
+                      ),
                     ),
                 ],
               ),
